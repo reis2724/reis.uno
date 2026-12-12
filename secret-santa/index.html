@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Secret Santa</title>
+<style>
+  :root {
+    --bg: #fbfaf8;
+    --card: #ffffff;
+    --ink: #1c1917;
+    --muted: #78716c;
+    --line: #e7e5e4;
+    --red: #b91c1c;
+    --red-dark: #991b1b;
+    --green: #15803d;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px 80px;
+    line-height: 1.5;
+  }
+  main { width: 100%; max-width: 620px; }
+
+  h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 0; }
+  .sub { color: var(--muted); margin: 0 0 22px; font-size: 15px; }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red);
+    margin: 0 0 10px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 190px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 15px;
+    resize: vertical;
+    background: var(--card);
+    color: var(--ink);
+  }
+  textarea:focus { outline: 2px solid var(--red); outline-offset: 1px; border-color: transparent; }
+
+  button {
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+  .primary {
+    background: var(--red);
+    color: #fff;
+    padding: 12px 20px;
+    font-size: 15px;
+    width: 100%;
+    margin-top: 14px;
+  }
+  .primary:hover { background: var(--red-dark); }
+
+  .ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line);
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+  .ghost:hover { border-color: var(--muted); }
+  .small { padding: 6px 12px; font-size: 12px; }
+
+  .error {
+    color: var(--red-dark);
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-top: 14px;
+  }
+  .note { color: var(--muted); font-size: 13px; margin: 6px 0 16px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 34px 30px;
+    text-align: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  }
+
+  #reveal .card h1 { font-size: 26px; margin-bottom: 4px; }
+  .reveal-btn { background: var(--red); color: #fff; padding: 16px 26px; font-size: 16px; margin-top: 20px; }
+  .reveal-btn:hover { background: var(--red-dark); }
+  .match {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--green);
+    margin: 4px 0 20px;
+    line-height: 1.15;
+    word-break: break-word;
+  }
+
+  .results-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 32px 0 4px;
+  }
+  #link-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  #link-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .name { font-weight: 600; font-size: 14px; min-width: 84px; }
+  .link {
+    flex: 1;
+    min-width: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <!-- ORGANIZER -->
+  <section id="organizer" hidden>
+    <h1>Secret Santa</h1>
+    <p class="sub">Enter everyone's name, one per line. You'll get a private link for each person.</p>
+
+    <label for="names" class="eyebrow" style="display:block">Participants</label>
+    <textarea id="names" placeholder="Alice&#10;Bob&#10;Charlie&#10;Dana" spellcheck="false"></textarea>
+
+    <button id="generate" class="primary">Generate private links</button>
+    <p id="org-error" class="error" hidden></p>
+
+    <div id="results" hidden>
+      <div class="results-head">
+        <h2>Private links</h2>
+        <button id="copy-all" class="ghost small">Copy all</button>
+      </div>
+      <p class="note">Send each person only their own link. Everything is generated in your browser — nothing is sent to a server.</p>
+      <ul id="link-list"></ul>
+    </div>
+  </section>
+
+  <!-- REVEAL -->
+  <section id="reveal" hidden>
+    <div class="card">
+      <p class="eyebrow">Secret Santa</p>
+      <h1 id="giver-name"></h1>
+      <p class="sub">Your match is hidden until you tap.</p>
+
+      <button id="reveal-btn" class="reveal-btn">Tap to reveal your match</button>
+
+      <div id="reveal-result" hidden>
+        <p class="sub" style="margin-bottom:0">You are buying a gift for</p>
+        <p id="match-name" class="match"></p>
+        <button id="hide-btn" class="ghost small">Hide</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var enc = new TextEncoder();
+  var dec = new TextDecoder();
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- base64url <-> bytes ---------- */
+  function toB64url(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function fromB64url(str) {
+    var b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    var pad = '='.repeat((4 - (b64.length % 4)) % 4);
+    var bin = atob(b64 + pad);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function encodePayload(obj) { return toB64url(enc.encode(JSON.stringify(obj))); }
+  function decodePayload(t) { return JSON.parse(dec.decode(fromB64url(t))); }
+
+  /* ---------- draw ---------- */
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function makeDerangement(names) {
+    for (var attempt = 0; attempt < 500; attempt++) {
+      var s = shuffle(names.slice());
+      var ok = true;
+      for (var i = 0; i < names.length; i++) {
+        if (s[i] === names[i]) { ok = false; break; }
+      }
+      if (ok) return s;
+    }
+    return names.slice(1).concat(names[0]); // guaranteed no self-match
+  }
+
+  function baseUrl() {
+    var path = location.pathname;
+    if (path.slice(-10) === 'index.html') path = path.slice(0, -10);
+    return location.origin + path;
+  }
+  function buildLink(payload) {
+    return baseUrl() + '#r=' + encodePayload(payload);
+  }
+
+  /* ---------- clipboard ---------- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; })
+        .catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function flash(btn, text) {
+    var original = btn.dataset.label || btn.textContent;
+    btn.dataset.label = original;
+    btn.textContent = text;
+    btn.disabled = true;
+    setTimeout(function () { btn.textContent = original; btn.disabled = false; }, 1200);
+  }
+
+  /* ---------- organizer ---------- */
+  var links = [];
+
+  function renderLinks() {
+    var list = $('link-list');
+    list.innerHTML = '';
+    links.forEach(function (row) {
+      var li = document.createElement('li');
+
+      var name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = row.giver;
+
+      var link = document.createElement('span');
+      link.className = 'link';
+      link.textContent = row.link;
+      link.title = row.link;
+
+      var btn = document.createElement('button');
+      btn.className = 'ghost small';
+      btn.textContent = 'Copy';
+      btn.addEventListener('click', function () {
+        copyText(row.link).then(function (ok) {
+          flash(btn, ok ? 'Copied' : 'Failed');
+        });
+      });
+
+      li.appendChild(name);
+      li.appendChild(link);
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+    $('results').hidden = links.length === 0;
+  }
+
+  function showOrgError(msg) {
+    var el = $('org-error');
+    if (!msg) { el.hidden = true; el.textContent = ''; return; }
+    el.textContent = msg;
+    el.hidden = false;
+  }
+
+  function setupOrganizer() {
+    var ta = $('names');
+    var savedNames = localStorage.getItem('santa.names');
+    if (savedNames) ta.value = savedNames;
+
+    var savedLinks = localStorage.getItem('santa.links');
+    if (savedLinks) {
+      try { links = JSON.parse(savedLinks) || []; } catch (e) { links = []; }
+      renderLinks();
+    }
+
+    ta.addEventListener('input', function () {
+      localStorage.setItem('santa.names', ta.value);
+    });
+
+    $('generate').addEventListener('click', function () {
+      showOrgError('');
+      var names = ta.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+
+      if (names.length < 2) {
+        showOrgError('Add at least two names.');
+        return;
+      }
+      var seen = {};
+      for (var i = 0; i < names.length; i++) {
+        var key = names[i].toLowerCase();
+        if (seen[key]) {
+          showOrgError('Duplicate name "' + names[i] + '" — add a last initial to tell them apart.');
+          return;
+        }
+        seen[key] = true;
+      }
+      if (links.length && !confirm('This will replace the current links. Anyone who already received one will get a different match. Continue?')) {
+        return;
+      }
+
+      var recipients = makeDerangement(names);
+      links = names.map(function (giver, i) {
+        return { giver: giver, link: buildLink({ g: giver, r: recipients[i] }) };
+      });
+
+      localStorage.setItem('santa.links', JSON.stringify(links));
+      renderLinks();
+    });
+
+    $('copy-all').addEventListener('click', function () {
+      var btn = this;
+      var text = links.map(function (r) { return r.giver + ' -> ' + r.link; }).join('\n');
+      copyText(text).then(function (ok) { flash(btn, ok ? 'Copied all' : 'Failed'); });
+    });
+  }
+
+  /* ---------- reveal ---------- */
+  function setupReveal(token) {
+    var data;
+    try {
+      data = decodePayload(token);
+      if (!data || typeof data.r !== 'string' || !data.r) throw new Error('bad');
+    } catch (e) {
+      var card = document.querySelector('#reveal .card');
+      card.innerHTML = '<p class="eyebrow">Secret Santa</p>' +
+        '<p class="error">This link looks broken or incomplete. Ask the organizer to send it again.</p>';
+      return;
+    }
+
+    var giverEl = $('giver-name');
+    if (data.g) {
+      giverEl.textContent = 'Hi, ' + data.g;
+    } else {
+      giverEl.hidden = true;
+    }
+
+    $('reveal-btn').addEventListener('click', function () {
+      this.hidden = true;
+      $('match-name').textContent = data.r;
+      $('reveal-result').hidden = false;
+    });
+
+    $('hide-btn').addEventListener('click', function () {
+      $('reveal-result').hidden = true;
+      $('reveal-btn').hidden = false;
+    });
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    var hash = location.hash || '';
+    if (hash.indexOf('#r=') === 0) {
+      $('organizer').hidden = true;
+      $('reveal').hidden = false;
+      setupReveal(hash.slice(3));
+    } else {
+      $('reveal').hidden = true;
+      $('organizer').hidden = false;
+      setupOrganizer();
+    }
+  }
+
+  window.addEventListener('hashchange', function () { location.reload(); });
+  boot();
+})();
+</script>
+</body>
+</html>
