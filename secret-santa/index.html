@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-PT">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Secret Santa</title>
+<title>Amigo Secreto</title>
 <style>
   :root {
     --bg: #fbfaf8;
@@ -28,8 +28,84 @@
     justify-content: center;
     padding: 40px 20px 80px;
     line-height: 1.5;
+    position: relative;
+    overflow-x: hidden;
   }
-  main { width: 100%; max-width: 620px; }
+
+  /* ---------- xmas decorations ---------- */
+  #snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .flake {
+    position: absolute;
+    top: -10px;
+    color: #fff;
+    text-shadow: 0 0 4px rgba(120, 160, 200, 0.55);
+    user-select: none;
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+  }
+  @keyframes fall {
+    0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+    100% { transform: translate3d(var(--drift, 20px), 110vh, 0) rotate(360deg); }
+  }
+
+  .branch {
+    position: fixed;
+    top: 0;
+    width: 220px;
+    height: 220px;
+    pointer-events: none;
+    z-index: 0;
+    color: var(--green);
+    opacity: 0.85;
+  }
+  .branch.left  { left: 0;  transform: scaleX(-1); }
+  .branch.right { right: 0; }
+  @media (max-width: 720px) {
+    .branch { width: 130px; height: 130px; opacity: 0.6; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flake { animation: none; display: none; }
+  }
+
+  /* ---------- language toggle ---------- */
+  .lang {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+    z-index: 10;
+  }
+  .lang button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .lang button:hover { color: var(--ink); }
+  .lang button[aria-pressed="true"] {
+    background: var(--red);
+    color: #fff;
+  }
+
+  main { width: 100%; max-width: 620px; position: relative; z-index: 1; }
 
   h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 6px; }
   h2 { font-size: 17px; margin: 0; }
@@ -152,41 +228,81 @@
 </style>
 </head>
 <body>
+
+<!-- ---------- xmas decoration ---------- -->
+<div id="snow" aria-hidden="true"></div>
+
+<svg class="branch left" viewBox="0 0 100 100" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <path d="M2 2 C 18 8, 30 18, 42 34"/>
+    <path d="M14 4 C 22 8, 28 14, 33 22"/>
+    <path d="M6 16 C 14 20, 20 26, 24 34"/>
+    <path d="M22 22 C 30 26, 36 32, 40 42"/>
+    <path d="M10 30 C 18 34, 24 40, 28 50"/>
+  </g>
+  <g fill="currentColor" opacity="0.9">
+    <circle cx="20" cy="12" r="2.2" fill="#b91c1c"/>
+    <circle cx="30" cy="20" r="1.8" fill="#b91c1c"/>
+    <circle cx="14" cy="26" r="1.8" fill="#b91c1c"/>
+    <circle cx="34" cy="36" r="2"   fill="#b91c1c"/>
+    <circle cx="24" cy="42" r="1.6" fill="#b91c1c"/>
+  </g>
+</svg>
+<svg class="branch right" viewBox="0 0 100 100" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+    <path d="M2 2 C 18 8, 30 18, 42 34"/>
+    <path d="M14 4 C 22 8, 28 14, 33 22"/>
+    <path d="M6 16 C 14 20, 20 26, 24 34"/>
+    <path d="M22 22 C 30 26, 36 32, 40 42"/>
+    <path d="M10 30 C 18 34, 24 40, 28 50"/>
+  </g>
+  <g fill="currentColor" opacity="0.9">
+    <circle cx="20" cy="12" r="2.2" fill="#b91c1c"/>
+    <circle cx="30" cy="20" r="1.8" fill="#b91c1c"/>
+    <circle cx="14" cy="26" r="1.8" fill="#b91c1c"/>
+    <circle cx="34" cy="36" r="2"   fill="#b91c1c"/>
+    <circle cx="24" cy="42" r="1.6" fill="#b91c1c"/>
+  </g>
+</svg>
+
+<div class="lang" role="group" aria-label="Idioma / Language">
+  <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+  <button type="button" data-lang="en" aria-pressed="false">EN</button>
+</div>
+
 <main>
-  <!-- ORGANIZER -->
   <section id="organizer" hidden>
-    <h1>Secret Santa</h1>
-    <p class="sub">Enter everyone's name, one per line. You'll get a private link for each person.</p>
+    <h1 data-i18n="title"></h1>
+    <p class="sub" data-i18n="subtitle"></p>
 
-    <label for="names" class="eyebrow" style="display:block">Participants</label>
-    <textarea id="names" placeholder="Alice&#10;Bob&#10;Charlie&#10;Dana" spellcheck="false"></textarea>
+    <label for="names" class="eyebrow" style="display:block" data-i18n="participantsLabel"></label>
+    <textarea id="names" spellcheck="false"></textarea>
 
-    <button id="generate" class="primary">Generate private links</button>
+    <button id="generate" class="primary" data-i18n="generate"></button>
     <p id="org-error" class="error" hidden></p>
 
     <div id="results" hidden>
       <div class="results-head">
-        <h2>Private links</h2>
-        <button id="copy-all" class="ghost small">Copy all</button>
+        <h2 data-i18n="linksTitle"></h2>
+        <button id="copy-all" class="ghost small" data-i18n="copyAll"></button>
       </div>
-      <p class="note">Send each person only their own link. Everything is generated in your browser — nothing is sent to a server.</p>
+      <p class="note" data-i18n="linksNote"></p>
       <ul id="link-list"></ul>
     </div>
   </section>
 
-  <!-- REVEAL -->
   <section id="reveal" hidden>
     <div class="card">
-      <p class="eyebrow">Secret Santa</p>
+      <p class="eyebrow" data-i18n="revealEyebrow"></p>
       <h1 id="giver-name"></h1>
-      <p class="sub">Your match is hidden until you tap.</p>
+      <p class="sub" data-i18n="revealSubtitle"></p>
 
-      <button id="reveal-btn" class="reveal-btn">Tap to reveal your match</button>
+      <button id="reveal-btn" class="reveal-btn" data-i18n="revealBtn"></button>
 
       <div id="reveal-result" hidden>
-        <p class="sub" style="margin-bottom:0">You are buying a gift for</p>
+        <p class="sub" style="margin-bottom:0" data-i18n="revealFor"></p>
         <p id="match-name" class="match"></p>
-        <button id="hide-btn" class="ghost small">Hide</button>
+        <button id="hide-btn" class="ghost small" data-i18n="hideBtn"></button>
       </div>
     </div>
   </section>
@@ -199,6 +315,117 @@
   var enc = new TextEncoder();
   var dec = new TextDecoder();
   var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- xmas snow ---------- */
+  function startSnow() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var layer = document.getElementById('snow');
+    var count = Math.max(18, Math.min(40, Math.round(window.innerWidth / 40)));
+    var glyphs = ['❄', '❅', '❆', '•'];
+    var frag = document.createDocumentFragment();
+
+    for (var i = 0; i < count; i++) {
+      var f = document.createElement('span');
+      f.className = 'flake';
+      f.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      f.style.left = (Math.random() * 100) + 'vw';
+      f.style.fontSize = (8 + Math.random() * 12) + 'px';
+      f.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+      f.style.setProperty('--drift', (Math.random() * 80 - 40).toFixed(0) + 'px');
+      var dur = 7 + Math.random() * 9;
+      f.style.animationDuration = dur.toFixed(2) + 's';
+      f.style.animationDelay = (-Math.random() * dur).toFixed(2) + 's';
+      frag.appendChild(f);
+    }
+    layer.appendChild(frag);
+  }
+
+  /* ---------- i18n ---------- */
+  var STRINGS = {
+    pt: {
+      lang: 'pt-PT',
+      pageTitle: 'Amigo Secreto',
+      title: 'Amigo Secreto',
+      subtitle: 'Escreve o nome de cada pessoa, um por linha. Vais receber um link privado para cada um.',
+      participantsLabel: 'Participantes',
+      placeholder: 'Ana\nBruno\nCarla\nDiogo',
+      generate: 'Gerar links privados',
+      errMin: 'Adiciona pelo menos dois nomes.',
+      errDup: 'O nome "{name}" está repetido — acrescenta a inicial do apelido para distinguir.',
+      confirmRedraw: 'Isto vai substituir os links atuais. Quem já recebeu um link vai ficar com uma atribuição diferente. Continuar?',
+      linksTitle: 'Links privados',
+      copyAll: 'Copiar todos',
+      linksNote: 'Envia a cada pessoa apenas o link dela. Tudo é gerado no teu navegador — nada é enviado para um servidor.',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      copiedAll: 'Copiados',
+      failed: 'Falhou',
+      revealEyebrow: 'Amigo Secreto',
+      revealHi: 'Olá, {name}',
+      revealSubtitle: 'O teu par está escondido até tocares no botão.',
+      revealBtn: 'Toca para ver o teu par',
+      revealFor: 'Vais oferecer um presente a',
+      hideBtn: 'Esconder',
+      brokenLink: 'Este link parece estar incompleto ou inválido. Pede ao organizador para o enviar novamente.'
+    },
+    en: {
+      lang: 'en',
+      pageTitle: 'Secret Santa',
+      title: 'Secret Santa',
+      subtitle: "Enter everyone's name, one per line. You'll get a private link for each person.",
+      participantsLabel: 'Participants',
+      placeholder: 'Alice\nBob\nCharlie\nDana',
+      generate: 'Generate private links',
+      errMin: 'Add at least two names.',
+      errDup: 'Duplicate name "{name}" — add a last initial to tell them apart.',
+      confirmRedraw: 'This will replace the current links. Anyone who already received one will get a different match. Continue?',
+      linksTitle: 'Private links',
+      copyAll: 'Copy all',
+      linksNote: 'Send each person only their own link. Everything is generated in your browser — nothing is sent to a server.',
+      copy: 'Copy',
+      copied: 'Copied',
+      copiedAll: 'Copied all',
+      failed: 'Failed',
+      revealEyebrow: 'Secret Santa',
+      revealHi: 'Hi, {name}',
+      revealSubtitle: 'Your match is hidden until you tap.',
+      revealBtn: 'Tap to reveal your match',
+      revealFor: 'You are buying a gift for',
+      hideBtn: 'Hide',
+      brokenLink: 'This link looks broken or incomplete. Ask the organizer to send it again.'
+    }
+  };
+
+  var currentLang = 'pt';
+
+  function t(key, vars) {
+    var s = (STRINGS[currentLang] && STRINGS[currentLang][key]) || key;
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        s = s.replace('{' + k + '}', vars[k]);
+      });
+    }
+    return s;
+  }
+
+  function applyLang(lang) {
+    currentLang = STRINGS[lang] ? lang : 'pt';
+    document.documentElement.lang = t('lang');
+    document.title = t('pageTitle');
+
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = t(el.dataset.i18n);
+    });
+    $('names').placeholder = t('placeholder');
+
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.lang === currentLang));
+    });
+
+    localStorage.setItem('santa.lang', currentLang);
+    document.dispatchEvent(new CustomEvent('langchange'));
+  }
 
   /* ---------- base64url <-> bytes ---------- */
   function toB64url(bytes) {
@@ -215,7 +442,7 @@
     return bytes;
   }
   function encodePayload(obj) { return toB64url(enc.encode(JSON.stringify(obj))); }
-  function decodePayload(t) { return JSON.parse(dec.decode(fromB64url(t))); }
+  function decodePayload(tk) { return JSON.parse(dec.decode(fromB64url(tk))); }
 
   /* ---------- draw ---------- */
   function shuffle(a) {
@@ -234,7 +461,7 @@
       }
       if (ok) return s;
     }
-    return names.slice(1).concat(names[0]); // guaranteed no self-match
+    return names.slice(1).concat(names[0]);
   }
 
   function baseUrl() {
@@ -294,10 +521,10 @@
 
       var btn = document.createElement('button');
       btn.className = 'ghost small';
-      btn.textContent = 'Copy';
+      btn.textContent = t('copy');
       btn.addEventListener('click', function () {
         copyText(row.link).then(function (ok) {
-          flash(btn, ok ? 'Copied' : 'Failed');
+          flash(btn, ok ? t('copied') : t('failed'));
         });
       });
 
@@ -336,19 +563,19 @@
       var names = ta.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
 
       if (names.length < 2) {
-        showOrgError('Add at least two names.');
+        showOrgError(t('errMin'));
         return;
       }
       var seen = {};
       for (var i = 0; i < names.length; i++) {
         var key = names[i].toLowerCase();
         if (seen[key]) {
-          showOrgError('Duplicate name "' + names[i] + '" — add a last initial to tell them apart.');
+          showOrgError(t('errDup', { name: names[i] }));
           return;
         }
         seen[key] = true;
       }
-      if (links.length && !confirm('This will replace the current links. Anyone who already received one will get a different match. Continue?')) {
+      if (links.length && !confirm(t('confirmRedraw'))) {
         return;
       }
 
@@ -364,33 +591,30 @@
     $('copy-all').addEventListener('click', function () {
       var btn = this;
       var text = links.map(function (r) { return r.giver + ' -> ' + r.link; }).join('\n');
-      copyText(text).then(function (ok) { flash(btn, ok ? 'Copied all' : 'Failed'); });
+      copyText(text).then(function (ok) { flash(btn, ok ? t('copiedAll') : t('failed')); });
     });
   }
 
   /* ---------- reveal ---------- */
+  var revealData = null;
+
   function setupReveal(token) {
-    var data;
     try {
-      data = decodePayload(token);
+      var data = decodePayload(token);
       if (!data || typeof data.r !== 'string' || !data.r) throw new Error('bad');
+      revealData = data;
     } catch (e) {
       var card = document.querySelector('#reveal .card');
-      card.innerHTML = '<p class="eyebrow">Secret Santa</p>' +
-        '<p class="error">This link looks broken or incomplete. Ask the organizer to send it again.</p>';
+      card.innerHTML = '<p class="eyebrow">' + t('revealEyebrow') + '</p>' +
+        '<p class="error">' + t('brokenLink') + '</p>';
       return;
     }
 
-    var giverEl = $('giver-name');
-    if (data.g) {
-      giverEl.textContent = 'Hi, ' + data.g;
-    } else {
-      giverEl.hidden = true;
-    }
+    renderRevealGreeting();
 
     $('reveal-btn').addEventListener('click', function () {
       this.hidden = true;
-      $('match-name').textContent = data.r;
+      $('match-name').textContent = revealData.r;
       $('reveal-result').hidden = false;
     });
 
@@ -400,8 +624,31 @@
     });
   }
 
+  function renderRevealGreeting() {
+    var giverEl = $('giver-name');
+    if (revealData && revealData.g) {
+      giverEl.textContent = t('revealHi', { name: revealData.g });
+    } else {
+      giverEl.hidden = true;
+    }
+  }
+
   /* ---------- boot ---------- */
   function boot() {
+    startSnow();
+
+    var savedLang = localStorage.getItem('santa.lang') || 'pt';
+    applyLang(savedLang);
+
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.addEventListener('click', function () { applyLang(b.dataset.lang); });
+    });
+
+    document.addEventListener('langchange', function () {
+      renderLinks();
+      if (revealData) renderRevealGreeting();
+    });
+
     var hash = location.hash || '';
     if (hash.indexOf('#r=') === 0) {
       $('organizer').hidden = true;
