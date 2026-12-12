@@ -32,7 +32,6 @@
     overflow-x: hidden;
   }
 
-  /* ---------- xmas decorations ---------- */
   #snow {
     position: fixed;
     inset: 0;
@@ -75,7 +74,6 @@
     .flake { animation: none; display: none; }
   }
 
-  /* ---------- language toggle ---------- */
   .lang {
     position: fixed;
     top: 14px;
@@ -229,7 +227,6 @@
 </head>
 <body>
 
-<!-- ---------- xmas decoration ---------- -->
 <div id="snow" aria-hidden="true"></div>
 
 <svg class="branch left" viewBox="0 0 100 100" aria-hidden="true">
@@ -423,7 +420,6 @@
       b.setAttribute('aria-pressed', String(b.dataset.lang === currentLang));
     });
 
-    localStorage.setItem('santa.lang', currentLang);
     document.dispatchEvent(new CustomEvent('langchange'));
   }
 
@@ -605,8 +601,9 @@
       revealData = data;
     } catch (e) {
       var card = document.querySelector('#reveal .card');
-      card.innerHTML = '<p class="eyebrow">' + t('revealEyebrow') + '</p>' +
-        '<p class="error">' + t('brokenLink') + '</p>';
+      card.innerHTML = '<p class="eyebrow" data-i18n="revealEyebrow"></p>' +
+        '<p class="error" data-i18n="brokenLink"></p>';
+      applyLang('pt');
       return;
     }
 
@@ -627,6 +624,7 @@
   function renderRevealGreeting() {
     var giverEl = $('giver-name');
     if (revealData && revealData.g) {
+      giverEl.hidden = false;
       giverEl.textContent = t('revealHi', { name: revealData.g });
     } else {
       giverEl.hidden = true;
@@ -637,8 +635,8 @@
   function boot() {
     startSnow();
 
-    var savedLang = localStorage.getItem('santa.lang') || 'pt';
-    applyLang(savedLang);
+    // Always start in Portuguese
+    applyLang('pt');
 
     document.querySelectorAll('.lang button').forEach(function (b) {
       b.addEventListener('click', function () { applyLang(b.dataset.lang); });
