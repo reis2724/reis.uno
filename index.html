@@ -7,112 +7,197 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <style>
+    :root {
+      /* Dark mode (default) — deep evergreen + warm candlelight */
+      --bg: #0c1512;
+      --bg-footer: #0a110f;
+      --card: #14201c;
+      --card-hover: #1b2a24;
+      --border: #24352e;
+      --ink: #eaf2ee;
+      --muted: #9db0a6;
+      --accent: #d43b3b;        /* Christmas red */
+      --accent-soft: rgba(212, 59, 59, 0.14);
+      --gold: #e8c56a;          /* warm ornament gold */
+      --shadow: rgba(0, 0, 0, 0.55);
+    }
+
+    body.light-mode {
+      /* Light mode — snowy cream + evergreen + holly red */
+      --bg: #fbfaf6;
+      --bg-footer: #f3efe6;
+      --card: #ffffff;
+      --card-hover: #fff7f0;
+      --border: #e3dccf;
+      --ink: #1d2a24;
+      --muted: #6f7d75;
+      --accent: #b3261e;
+      --accent-soft: rgba(179, 38, 30, 0.10);
+      --gold: #b8860b;
+      --shadow: rgba(60, 40, 20, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
     body {
       font-family: 'Inter', sans-serif;
-      background: #0f0f0f;
-      color: #e0e0e0;
+      background: var(--bg);
+      color: var(--ink);
       margin: 0;
       padding: 0;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background 0.3s ease, color 0.3s ease;
     }
-    body.light-mode {
-      background: #fff;
-      color: #111;
-    }
+
     .container {
       max-width: 520px;
       margin: 0 auto;
       padding: 60px 20px 20px;
       flex: 1;
     }
+
     img {
       width: 140px;
       height: 140px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid #333;
+      border: 2px solid var(--border);
       margin-bottom: 20px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 4px 14px var(--shadow);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
       display: block;
       margin-left: auto;
       margin-right: auto;
     }
     img:hover {
       transform: scale(1.05);
-      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.6);
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px var(--shadow), 0 0 0 4px var(--accent-soft);
     }
+
     h1 {
       margin: 0 0 10px;
       font-size: 1.8rem;
       font-weight: 700;
       text-align: center;
+      letter-spacing: -0.01em;
     }
+
     p {
-      color: #aaa;
+      color: var(--muted);
       margin-bottom: 30px;
       font-size: 0.95rem;
       text-align: center;
+      min-height: 1.4em;
     }
+
     .links {
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
+
     .btn {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       padding: 14px 20px;
-      background: #1a1a1a;
-      color: #fff;
+      background: var(--card);
+      color: var(--ink);
       text-decoration: none;
       border-radius: 10px;
       font-weight: 500;
-      transition: all 0.3s ease;
-      border: 1px solid #333;
+      transition: all 0.25s ease;
+      border: 1px solid var(--border);
       text-align: center;
     }
-    body.light-mode .btn {
-      background: #f2f2f2;
-      color: #111;
-      border: 1px solid #ccc;
-    }
+
     .btn:hover {
-      background: #2a2a2a;
+      background: var(--card-hover);
+      border-color: var(--accent);
       transform: translateY(-2px);
-      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 6px 14px var(--shadow);
     }
-    .btn i {
-      margin-right: 8px;
+
+    .btn i { font-size: 1rem; }
+
+    /* Secret Santa — highlighted */
+    .btn.santa {
+      background: linear-gradient(135deg, var(--accent), #a02a2a);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 600;
+      letter-spacing: 0.01em;
     }
+    body.light-mode .btn.santa {
+      background: linear-gradient(135deg, var(--accent), #8e1e18);
+    }
+    .btn.santa:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px var(--accent-soft), 0 0 0 3px var(--accent-soft);
+    }
+    .btn.santa i { color: var(--gold); }
+    body.light-mode .btn.santa i { color: #ffe4a3; }
+
+    /* Subtle divider before the santa link */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin: 6px 0 2px;
+    }
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
     footer {
       text-align: center;
       padding: 15px;
-      color: #444;
+      color: var(--muted);
       font-size: 0.8rem;
-      background: #111;
+      background: var(--bg-footer);
       margin-top: auto;
+      transition: background 0.3s ease, color 0.3s ease;
     }
-    body.light-mode footer {
-      color: #777;
-      background: #f0f0f0;
-    }
+
     #theme-toggle {
       position: absolute;
       top: 20px;
       right: 20px;
-      background: none;
-      border: none;
-      color: #888;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
       cursor: pointer;
-      font-size: 1.5rem;
+      font-size: 1.1rem;
       z-index: 100;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+    #theme-toggle:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      transform: rotate(15deg);
     }
   </style>
 </head>
 <body>
-  <button id="theme-toggle">🌓</button>
+  <button id="theme-toggle" aria-label="Toggle theme">🌓</button>
   <div class="container">
     <img src="pfp.png" alt="Reis" />
     <h1>Reis</h1>
@@ -123,6 +208,10 @@
       <a href="https://www.youtube.com/@skeltore" class="btn" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube"></i> YouTube</a>
       <a href="https://steamcommunity.com/id/diepretty" class="btn" target="_blank" rel="noopener noreferrer"><i class="fab fa-steam"></i> Steam</a>
       <a href="mailto:paulo@reis.uno" class="btn" target="_blank" rel="noopener noreferrer"><i class="fas fa-envelope"></i> Contact Me</a>
+
+      <div class="divider">🎄</div>
+
+      <a href="/secret-santa/" class="btn santa"><i class="fas fa-gift"></i> Secret Santa</a>
     </div>
   </div>
 
@@ -132,7 +221,7 @@
 
   <script>
     // Typewriter effect
-    const text = "Gamer • Financier • Coffeeholic";
+    const text = "Gamer • Coder • Financier • Music Enthusiast • Coffee Lover ";
     let i = 0;
     const speed = 50;
 
@@ -160,4 +249,4 @@
     });
   </script>
 </body>
-</html>   
+</html>
